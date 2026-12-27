@@ -29,20 +29,47 @@ input[type=range]{width:100%;accent-color:var(--gold);margin:4px 0 0}
 canvas{width:100%;height:auto;aspect-ratio:900/410;display:block;background:var(--card);border:1px solid var(--line);border-radius:10px}
 .fm{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;font:clamp(13px,1.05vw,18px)/1.6 ui-monospace,Consolas,monospace}.fm pre{margin:6px 0;color:#fff;white-space:pre-wrap;overflow-x:auto}.fm b{color:var(--gold);font:700 15px system-ui}#rn{color:var(--gold);font-weight:700}#pz,#ul{background:#26385c;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:11px;font-weight:700;font-size:14px}
 #fs{background:#26385c;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+
+/* Muat satu layar di laptop/PC */
+.wrap>.box{min-width:0}
+.fmg>pre{min-width:0}
+.fmg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:0 16px}
+@media(min-width:900px){
+ body{box-sizing:border-box;height:100vh;height:100dvh;padding:8px;overflow:hidden;font-size:13px}
+ .wrap{height:100%;gap:8px;grid-template-columns:minmax(0,1fr) clamp(300px,24vw,380px);grid-template-rows:minmax(0,1fr);align-items:stretch}
+ .box{min-height:0;box-sizing:border-box;padding:10px;overflow:auto}
+ .box:first-child{display:flex;flex-direction:column;overflow:hidden}
+ .cap{margin:0 0 6px}
+ canvas{flex:1 1 0;min-height:0;aspect-ratio:auto;object-fit:contain}
+ .fm{flex:0 0 auto;max-height:32%;overflow:auto;margin-top:8px;padding:8px 10px;font-size:clamp(11px,1.5vh,14px);line-height:1.45}
+ .fm pre{margin:4px 0}
+ h1{font-size:17px;margin:0}
+ .d{font-size:11.5px;line-height:1.35;margin:4px 0 0}
+ .row{margin-top:.7vh}
+ input[type=range]{margin:0;height:16px}
+ .box label{margin-top:.6vh!important}
+ #run{padding:1vh;margin:1vh 0;font-size:14px}
+ #pz,#ul{padding:.8vh}
+ .g{gap:6px}
+ .g[style]{margin-bottom:1vh!important}
+ .c{padding:.6vh 8px}
+ .c strong{display:inline-block;font-size:16px;margin:1px 4px 0 0}
+ #note{margin-top:6px;padding:6px 8px;font-size:11.5px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
 <div class="box"><p class="cap">Tumbukan 1 dimensi pada lintasan tanpa gesekan</p><canvas id="c" width="900" height="410"></canvas>
 <div class="fm"><b>Rumus yang dipakai</b>
-<pre>1. p = m·v
+<div class="fmg"><pre>1. p = m·v
 2. Ek = ½·m·v²
 3. mA·vA + mB·vB = mA·vA' + mB·vB'  (kekekalan momentum)
 4. e = (vB' − vA') / (vA − vB)  (restitusi)
 5. vA' = (mA·vA + mB·vB − mB·e·(vA−vB)) / (mA+mB)
 6. vB' = (mA·vA + mB·vB + mA·e·(vA−vB)) / (mA+mB)
 7. Ek hilang = Ek awal − Ek akhir</pre>
-<pre id="rn"></pre></div></div>
+<pre id="rn"></pre></div></div></div>
 <div class="box">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h1>Momentum &amp; Impuls</h1><button id="fs">⛶ Layar penuh</button></div>
 <p class="d">Atur massa, kecepatan, dan tingkat kelentingan, lalu jalankan tumbukan. Momentum total selalu tetap; energi kinetik hanya kekal pada tumbukan lenting sempurna (e = 1).</p>
@@ -162,7 +189,7 @@ $('pz').onclick=()=>{if(!S||!S.run)return;if(S.paused){S.paused=false;S.t=perfor
 $('ul').onclick=()=>{cancelAnimationFrame(raf);S=null;$('pz').textContent='❚❚ Jeda';ui()};
 ['ma','mb','va','vb','e'].forEach(i=>$(i).oninput=()=>{$('pz').textContent='❚❚ Jeda';if(S)S.run=false;cancelAnimationFrame(raf);ui()});
 function fit(){
-  const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,sc=Math.max(1,r.width/LW)*d;
+  const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,sc=Math.max(1,Math.min(r.width/LW,r.height/LH))*d;
   cv.width=Math.round(LW*sc);cv.height=Math.round(LH*sc);g.setTransform(sc,0,0,sc,0,0);
   if(S&&S.run)draw(S.xa,S.xb,S.p,S.v1,S.v2);else ui();
 }
