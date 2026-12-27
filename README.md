@@ -3,11 +3,10 @@ _Diperbarui pada 27 Desember 2026 pukul 17:12 WIB_
 
 Proyek fisika 1 program simulasi fisika dasar berbasis **Python (Tkinter)** untuk memvisualisasikan hukum kekekalan momentum pada tumbukan dua benda dalam satu dimensi.
 
-## Mainkan Online
+## Mainkan Secara Online
 
 **[Klik di sini untuk memainkan simulasi lewat browser](https://rafiebukanrafi.github.io/Momentum-dan-Impuls/)**
 (tanpa instal apa pun, bisa dibuka di HP maupun laptop).
-Alamat: https://rafiebukanrafi.github.io/Momentum-dan-Impuls/
 
 Versi web ini memuat rumus, perhitungan, dan hasil yang sama dengan program Python di repo ini.
 Untuk menjalankan source code Python-nya, lihat bagian [Cara menjalankan](#cara-menjalankan).
