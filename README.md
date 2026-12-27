@@ -14,7 +14,7 @@ Untuk menjalankan source code Python-nya, lihat bagian [Cara menjalankan](#cara-
 
 ## Identitas Tugas
 
-
+| | |
 |---|---|
 | Mata kuliah | Fisika 1 |
 | Dosen pengampu | Aldo Novaznursyah Costrada, M. Si |
