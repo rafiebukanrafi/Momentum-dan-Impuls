@@ -1,6 +1,6 @@
 # Simulasi Momentum & Impuls (Tumbukan 1 Dimensi)
-
-Program simulasi fisika dasar berbasis **Python (Tkinter)** untuk memvisualisasikan hukum kekekalan momentum pada tumbukan dua benda dalam satu dimensi.
+_diperbarui pada 27 Desember 2026 pukul 17:12 WIB_
+Proyek fisika 1 program simulasi fisika dasar berbasis **Python (Tkinter)** untuk memvisualisasikan hukum kekekalan momentum pada tumbukan dua benda dalam satu dimensi.
 
 ## Mainkan Online
 
