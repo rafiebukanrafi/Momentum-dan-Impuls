@@ -2,6 +2,17 @@
 
 Program simulasi fisika dasar berbasis **Python (Tkinter)** untuk memvisualisasikan hukum kekekalan momentum pada tumbukan dua benda dalam satu dimensi.
 
+## Identitas Tugas
+
+| | |
+|---|---|
+| Mata kuliah | Fisika 1 |
+| Dosen pengampu | Aldo Novaznursyah Costrada, M. Si |
+| Program studi | Teknik Komputer |
+| Fakultas | Teknologi Informasi |
+| Universitas | Universitas Andalas |
+| Tahun ajaran | 2026/2027 |
+
 ## Anggota Kelompok 9
 
 | No | Nama | NIM |
@@ -11,6 +22,10 @@ Program simulasi fisika dasar berbasis **Python (Tkinter)** untuk memvisualisasi
 | 3 | Oruzgan Keydafa | 2611513009 |
 | 4 | Zakiyyah Nur Zahra | 2511512025 |
 | 5 | Nigra Akhtarsyah | 2611512045 |
+
+## Tampilan Program
+
+![Tampilan program simulasi momentum dan impuls](screenshot.png)
 
 ## Fitur
 - Atur massa A dan B, kecepatan A dan B, serta koefisien restitusi (e) dengan slider.
@@ -30,6 +45,31 @@ vA' = (mA·vA + mB·vB − mB·e·(vA−vB)) / (mA+mB)
 vB' = (mA·vA + mB·vB + mA·e·(vA−vB)) / (mA+mB)
 Ek hilang = Ek awal − Ek akhir
 ```
+
+## Contoh Kasus dan Hasil
+
+Gunakan data berikut untuk mencocokkan hasil di layar. Semua nilai bisa dicek dengan rumus di atas.
+
+| Kasus | mA (kg) | mB (kg) | vA (m/s) | vB (m/s) | e | vA' (m/s) | vB' (m/s) | Σp (kg·m/s) | Ek awal → akhir (J) |
+|---|---|---|---|---|---|---|---|---|---|
+| 1. Lenting sempurna (nilai awal program) | 2 | 1 | 4 | 0 | 1 | 1,33 | 5,33 | 8,00 | 16,00 → 16,00 |
+| 2. Saling mendekat | 2,5 | 1,5 | 4 | −2,5 | 1 | −0,88 | 5,62 | 6,25 | 24,69 → 24,69 |
+| 3. Tidak lenting | 2 | 1 | 4 | 0 | 0 | 2,67 | 2,67 | 8,00 | 16,00 → 10,67 |
+
+Pada kasus 3 kedua benda menyatu dan energi kinetik yang hilang sebesar 5,33 J. Pada ketiga kasus, momentum total sebelum dan sesudah tumbukan selalu sama.
+
+## Cara Kerja Kode
+
+| Bagian di `simulasi9FINAL.py` | Fungsinya |
+|---|---|
+| `slider()` dan `vals()` | Membuat slider dan membaca massa, kecepatan, dan e dari pengguna. |
+| `calc()` | **Rumus** kecepatan akhir vA' dan vB' setelah tumbukan. |
+| `refresh()` | Menghitung momentum dan energi kinetik, mengisi kartu hasil dan perhitungan di panel rumus. |
+| `mulai()` | Menyimpan data awal dan memulai animasi. |
+| `tick()` | Dipanggil berulang tiap 20 ms: menggeser posisi (x = x + v·dt), mendeteksi tabrakan, lalu mengganti kecepatan sesuai `calc()`. |
+| `draw()` | Menggambar benda, diagram batang momentum, dan batang energi. |
+| `jeda()` dan `ulang()` | Menjeda/melanjutkan animasi dan mengembalikan benda ke posisi awal. |
+| `suara_tumbukan()` | Membuat bunyi tabrakan dari rumus gelombang (hanya jalan di Windows). |
 
 ## Cara menjalankan
 
