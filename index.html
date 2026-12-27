@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Simulasi Momentum Impuls</title>
+<meta name="claude:search" content="Simulasi tumbukan satu dimensi dua cart di lintasan tanpa gesekan dengan tema gelap. Slider massa, kecepatan, dan koefisien restitusi; menampilkan momentum, energi kinetik, dan energi yang hilang. Mirip lab virtual momentum dan tumbukan.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#0a1223;--panel:#101b33;--card:#0d172b;--line:#22314f;--fg:#e8edf7;--mut:#8fa0bf;--gold:#d4a02e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px system-ui,sans-serif;padding:12px}
+.wrap{display:grid;gap:14px;max-width:none;margin:0}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1fr) 400px;align-items:start}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+h1{font:600 20px Georgia,serif;margin:0 0 6px}
+.d{color:var(--mut);font-size:12.5px;line-height:1.5;margin:0 0 6px}
+.row{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:12px}
+.row b{color:var(--gold)}
+input[type=range]{width:100%;accent-color:var(--gold);margin:4px 0 0}
+#run{width:100%;background:var(--gold);color:#1a1405;border:0;border-radius:8px;padding:13px;font-weight:700;font-size:15px;margin:14px 0}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px}
+.c small{display:block;font-size:10px;color:var(--mut);letter-spacing:.04em}
+.c strong{display:block;color:var(--gold);font-size:19px;margin:4px 0 2px}
+.c span{font-size:10px;color:var(--mut)}
+.w{grid-column:1/3}
+#note{margin-top:8px;border:1px solid var(--line);background:#1a2540;border-radius:8px;padding:9px;font-size:12px}
+.cap{color:var(--mut);font-size:12px;margin:0 0 8px}
+canvas{width:100%;height:auto;aspect-ratio:900/410;display:block;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.fm{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;font:clamp(13px,1.05vw,18px)/1.6 ui-monospace,Consolas,monospace}.fm pre{margin:6px 0;color:#fff;white-space:pre-wrap;overflow-x:auto}.fm b{color:var(--gold);font:700 15px system-ui}#rn{color:var(--gold);font-weight:700}#pz,#ul{background:#26385c;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:11px;font-weight:700;font-size:14px}
+#fs{background:#26385c;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="box"><p class="cap">Tumbukan 1 dimensi pada lintasan tanpa gesekan</p><canvas id="c" width="900" height="410"></canvas>
+<div class="fm"><b>Rumus yang dipakai</b>
+<pre>1. p = m·v
+2. Ek = ½·m·v²
+3. mA·vA + mB·vB = mA·vA' + mB·vB'  (kekekalan momentum)
+4. e = (vB' − vA') / (vA − vB)  (restitusi)
+5. vA' = (mA·vA + mB·vB − mB·e·(vA−vB)) / (mA+mB)
+6. vB' = (mA·vA + mB·vB + mA·e·(vA−vB)) / (mA+mB)
+7. Ek hilang = Ek awal − Ek akhir</pre>
+<pre id="rn"></pre></div></div>
+<div class="box">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h1>Momentum &amp; Impuls</h1><button id="fs">⛶ Layar penuh</button></div>
+<p class="d">Atur massa, kecepatan, dan tingkat kelentingan, lalu jalankan tumbukan. Momentum total selalu tetap; energi kinetik hanya kekal pada tumbukan lenting sempurna (e = 1).</p>
+<div class="row"><span>Massa A</span><b id="ma_v"></b></div><input type="range" id="ma" min="0.5" max="5" step="0.5" value="2">
+<div class="row"><span>Massa B</span><b id="mb_v"></b></div><input type="range" id="mb" min="0.5" max="5" step="0.5" value="1">
+<div class="row"><span>Kecepatan A (→)</span><b id="va_v"></b></div><input type="range" id="va" min="0" max="10" step="0.5" value="4">
+<div class="row"><span>Kecepatan B</span><b id="vb_v"></b></div><input type="range" id="vb" min="-5" max="5" step="0.5" value="0">
+<div class="row"><span>Restitusi e</span><b id="e_v"></b></div><input type="range" id="e" min="0" max="1" step="0.1" value="1">
+<label style="display:block;margin-top:10px;font-size:12px;color:var(--mut)"><input type="checkbox" id="snd" checked> 🔊 Suara</label>
+<button id="run">▶ Jalankan tumbukan</button>
+<div class="g" style="margin-bottom:12px"><button id="pz">❚❚ Jeda</button><button id="ul">↻ Ulang</button></div>
+<div class="g">
+<div class="c"><small>MOMENTUM SEBELUM</small><strong id="p0"></strong><span>kg·m/s</span></div>
+<div class="c"><small>MOMENTUM SESUDAH</small><strong id="p1"></strong><span>kg·m/s</span></div>
+<div class="c"><small>EK SEBELUM</small><strong id="k0"></strong><span>joule</span></div>
+<div class="c"><small>EK SESUDAH</small><strong id="k1"></strong><span>joule</span></div>
+<div class="c"><small>KECEPATAN AKHIR V₁</small><strong id="f1"></strong><span>m/s</span></div>
+<div class="c"><small>KECEPATAN AKHIR V₂</small><strong id="f2"></strong><span>m/s</span></div>
+<div class="c w"><small>ENERGI KINETIK HILANG (PANAS / BUNYI)</small><strong id="kl"></strong></div>
+</div>
+<div id="note"></div>
+</div>
+</div>
+<script>
+const $=i=>document.getElementById(i),g=$('c').getContext('2d'),TY=190,f=n=>n.toFixed(2);
+const LW=900,LH=410,K=1.4,XA0=150,XB0=520,cv=$('c');
+const cw=m=>(34+5*m)*K;
+let S=null,raf=0;
+const P=()=>({ma:+$('ma').value,mb:+$('mb').value,a:+$('va').value,b:+$('vb').value,e:+$('e').value});
+function calc(p){let{ma,mb,a,b,e}=p,va=a,vb=b;
+  if(a>b){va=(ma*a+mb*b-mb*e*(a-b))/(ma+mb);vb=(ma*a+mb*b+ma*e*(a-b))/(ma+mb)}
+  return{va,vb}}
+const ST=Array.from({length:70},()=>[Math.random()*LW,Math.random()*(TY-40),Math.random()<.3?2:1]);
+function draw(xa,xb,p,v1,v2){
+  const s=S||{},sh=s.shake>0?[(Math.random()-.5)*12,(Math.random()-.5)*7]:[0,0];
+  g.clearRect(0,0,LW,LH);
+  g.fillStyle='#2b3d63';ST.forEach(t=>g.fillRect(t[0],t[1],t[2],t[2]));
+  g.save();g.translate(sh[0],sh[1]);
+  g.strokeStyle='#22314f';g.lineWidth=3;g.beginPath();g.moveTo(-10,TY);g.lineTo(LW+10,TY);g.stroke();
+  g.lineWidth=1;for(let x=0;x<LW;x+=30){g.beginPath();g.moveTo(x,TY);g.lineTo(x,TY+5);g.stroke()}
+  g.setLineDash([2,4]);g.beginPath();g.moveTo(XB0,40);g.lineTo(XB0,TY);g.stroke();g.setLineDash([]);
+  [['ta','#1b3358'],['tb','#4a1a24']].forEach(([k,c])=>{const t=s[k]||[];g.fillStyle=c;t.forEach((x,i)=>{g.beginPath();g.arc(x,TY-6*K,(i+1)/t.length*6*K,0,7);g.fill()})});
+  [[xa,p.ma,'A','#2d5086','#4f7cc4',v1,'ga'],[xb,p.mb,'B','#862a38','#c4505f',v2,'gb']].forEach(([x,m,n,c,t,v,gk])=>{
+    const w=cw(m),w0=w/K,pm=m*v;
+    if(Math.abs(v)>3&&s.run){const d=v>0?-1:1,L=Math.min(Math.abs(v)*3,34)*K;g.strokeStyle='#6f86b0';g.lineWidth=1;[14,22,30].forEach(j=>{g.beginPath();g.moveTo(x+d*w/2,TY-j*K);g.lineTo(x+d*(w/2+L),TY-j*K);g.stroke()})}
+    g.save();g.translate(x,TY);g.scale(K,K);
+    g.fillStyle=c;g.strokeStyle=t;g.lineWidth=2;g.beginPath();g.roundRect(-w0/2,-40,w0,32,4);g.fill();g.stroke();
+    g.fillStyle=t;g.fillRect(-w0/2+1,-39,w0-2,6);
+    [-w0/3,w0/3].forEach(wx=>{g.fillStyle='#0a1223';g.beginPath();g.arc(wx,-5,5.5,0,7);g.fill();const a=s[gk]||0;g.strokeStyle='#8fa0bf';g.lineWidth=1;g.beginPath();g.moveTo(wx,-5);g.lineTo(wx+Math.cos(a)*5,-5+Math.sin(a)*5);g.stroke()});
+    g.fillStyle='#e8edf7';g.textAlign='center';g.font='bold 11px system-ui';g.fillText(n,0,-25);g.font='9px system-ui';g.fillText(m.toFixed(1)+' kg',0,-14);
+    g.restore();
+    const ay=TY-62*K;
+    if(Math.abs(pm)>.05){const L=Math.max(-120,Math.min(120,pm*4)),d=L>0?1:-1;g.strokeStyle=g.fillStyle='#d4a02e';g.lineWidth=3;g.beginPath();g.moveTo(x,ay);g.lineTo(x+L,ay);g.stroke();g.beginPath();g.moveTo(x+L+d*8,ay);g.lineTo(x+L,ay-5);g.lineTo(x+L,ay+5);g.fill()}
+    g.fillStyle='#d4a02e';g.textAlign='center';g.font='bold 13px system-ui';g.fillText('p = '+pm.toFixed(1),x,TY-76*K);g.fillStyle='#8fa0bf';g.font='11px system-ui';g.fillText('v = '+v.toFixed(1)+' m/s',x,TY-88*K);
+  });
+  (s.parts||[]).forEach(q=>{g.fillStyle=q[5];g.beginPath();g.arc(q[0],q[1],q[6]*q[4]/30*1.2,0,7);g.fill()});
+  if(s.ring){g.strokeStyle='#d4a02e';g.lineWidth=Math.max(1,s.ring[3]/6);g.beginPath();g.arc(s.ring[0],s.ring[1],s.ring[2],0,7);g.stroke()}
+  if(s.bum>0){g.fillStyle='#d4a02e';g.font='bold '+(26+(34-s.bum)*.35)+'px system-ui';g.textAlign='center';g.fillText('BUM!',(xa+xb)/2,TY-150-(34-s.bum)*1.4)}
+  g.restore();
+  const pa=p.ma*v1,pb=p.mb*v2,sm=s.mx||Math.max(Math.abs(pa),Math.abs(pb),Math.abs(pa+pb),1),sc=300/sm,c0=LW/2;
+  g.strokeStyle='#22314f';g.lineWidth=1;g.setLineDash([2,3]);g.beginPath();g.moveTo(c0,TY+30);g.lineTo(c0,TY+112);g.stroke();g.setLineDash([]);
+  [['p A',pa,'#2d5086'],['p B',pb,'#862a38'],['Σp total',pa+pb,'#2f9e6a']].forEach(([n,v,c],i)=>{const y=TY+34+i*26;g.fillStyle=c;g.fillRect(Math.min(c0,c0+v*sc),y,Math.abs(v*sc),18);g.fillStyle='#8fa0bf';g.textAlign='left';g.font='12px system-ui';g.fillText(n,8,y+14);g.fillStyle='#e8edf7';g.textAlign='right';g.fillText(v.toFixed(2),LW-8,y+14)});
+  const ek=.5*p.ma*v1*v1+.5*p.mb*v2*v2,e0=s.ek0||ek,fr=e0>0?Math.min(1,ek/e0):1;
+  g.fillStyle='#e0503c';g.fillRect(8,TY+124,LW-16,14);g.fillStyle='#d4a02e';g.fillRect(8,TY+124,(LW-16)*fr,14);
+  g.fillStyle='#8fa0bf';g.textAlign='left';g.font='12px system-ui';g.fillText('Energi kinetik: '+Math.round(fr*100)+'% tersisa ('+(100-Math.round(fr*100))+'% hilang sebagai panas/bunyi)',8,TY+160);
+  g.fillText('Benda A diluncurkan ke arah Benda B pada lintasan tanpa gesekan — perhatikan total momentum (Σp) tetap konstan.',8,TY+190);
+}
+let AC=null;
+function snd(kind,e,k){
+  if(!$('snd').checked)return;
+  AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  const t=AC.currentTime;
+  if(kind==='start'){const o=AC.createOscillator(),q=AC.createGain();o.frequency.setValueAtTime(300,t);o.frequency.linearRampToValueAtTime(1000,t+.2);q.gain.setValueAtTime(.2,t);q.gain.linearRampToValueAtTime(0,t+.2);o.connect(q).connect(AC.destination);o.start(t);o.stop(t+.2);return}
+  const amp=Math.min(1,.45+.55*k/10);
+  const o=AC.createOscillator(),q=AC.createGain();o.frequency.setValueAtTime(100,t);o.frequency.exponentialRampToValueAtTime(40,t+.3);q.gain.setValueAtTime(.9*amp,t);q.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(q).connect(AC.destination);o.start(t);o.stop(t+.5);
+  const buf=AC.createBuffer(1,Math.floor(AC.sampleRate*.15),AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(AC.sampleRate*.03));
+  const ns=AC.createBufferSource(),ng=AC.createGain();ns.buffer=buf;ng.gain.value=.6*amp;ns.connect(ng).connect(AC.destination);ns.start(t);
+  if(e>0){const r=AC.createOscillator(),rg=AC.createGain();r.frequency.value=880;rg.gain.setValueAtTime(.3*e,t);rg.gain.exponentialRampToValueAtTime(.001,t+.4);r.connect(rg).connect(AC.destination);r.start(t);r.stop(t+.4)}
+}
+function ui(){
+  const p=P(),r=calc(p);
+  $('ma_v').textContent=p.ma.toFixed(1)+' kg';$('mb_v').textContent=p.mb.toFixed(1)+' kg';
+  $('va_v').textContent=p.a.toFixed(1)+' m/s';$('vb_v').textContent=p.b.toFixed(1)+' m/s';$('e_v').textContent=p.e.toFixed(2);
+  const p0=p.ma*p.a+p.mb*p.b,p1=p.ma*r.va+p.mb*r.vb,k0=.5*p.ma*p.a**2+.5*p.mb*p.b**2,k1=.5*p.ma*r.va**2+.5*p.mb*r.vb**2;
+  $('p0').textContent=f(p0);$('p1').textContent=f(p1);$('k0').textContent=f(k0);$('k1').textContent=f(k1);
+  $('f1').textContent=f(r.va);$('f2').textContent=f(r.vb);$('kl').textContent=f(k0-k1)+' J';
+  const q=x=>'('+x+')',{ma,mb,a,b,e}=p;
+  $('rn').textContent=a>b?`p awal = ${ma}·${q(a)} + ${mb}·${q(b)} = ${f(p0)} kg·m/s
+Ek awal = ½·${ma}·${q(a)}² + ½·${mb}·${q(b)}² = ${f(k0)} J
+vA' = (${ma}·${q(a)} + ${mb}·${q(b)} − ${mb}·${e.toFixed(1)}·${q(a-b)}) / ${ma+mb} = ${f(r.va)} m/s
+vB' = (${ma}·${q(a)} + ${mb}·${q(b)} + ${ma}·${e.toFixed(1)}·${q(a-b)}) / ${ma+mb} = ${f(r.vb)} m/s
+Ek hilang = ${f(k0)} − ${f(k1)} = ${f(k0-k1)} J`:'vA ≤ vB: tidak terjadi tumbukan, kecepatan tidak berubah.';
+  $('note').textContent=p.a<=p.b?'Benda A tidak lebih cepat dari B — tidak terjadi tumbukan.':p.e>=1?'Lenting sempurna — momentum dan energi kinetik sama-sama kekal.':p.e<=0?'Tidak lenting — kedua benda menyatu, energi kinetik paling banyak hilang.':'Lenting sebagian — sebagian energi kinetik hilang menjadi panas dan bunyi.';
+  if(!S||!S.run){S=null;draw(XA0,XB0,p,p.a,p.b)}
+}
+function tick(t){
+  const s=S,dt=Math.min(.05,(t-s.t)/1000),f=s.slow>0?.25:1;s.t=t;if(s.slow>0)s.slow--;
+  if(!s.col&&s.p.a>s.p.b&&s.xa+cw(s.p.ma)/2>=s.xb-cw(s.p.mb)/2){
+    s.col=true;s.v1=s.r.va;s.v2=s.r.vb;snd('boom',s.p.e,s.p.a-s.p.b);s.slow=22;s.shake=14;s.bum=34;const cx=(s.xa+s.xb)/2,cy=TY-22*K;s.ring=[cx,cy,8,22];
+    for(let i=0;i<38;i++){const a=Math.random()*6.283,v=2+Math.random()*7;s.parts.push([cx,cy,Math.cos(a)*v,Math.sin(a)*v-2,30,['#d4a02e','#fff3c4','#ff8a3d'][i%3],2+Math.random()*2])}
+    for(let i=0;i<(1-s.p.e)*25;i++)s.parts.push([cx+(Math.random()-.5)*30,cy,(Math.random()-.5)*2,-1-Math.random()*3,40,'#e0503c',3+Math.random()*3]);
+  }
+  s.xa+=s.v1*45*dt*f;s.xb+=s.v2*45*dt*f;s.ga+=s.v1*.25*f;s.gb+=s.v2*.25*f;
+  s.ta.push(s.xa);s.tb.push(s.xb);if(s.ta.length>14){s.ta.shift();s.tb.shift()}
+  s.parts.forEach(q=>{q[0]+=q[2]*f;q[1]+=q[3]*f;q[3]+=.25*f;q[4]--});s.parts=s.parts.filter(q=>q[4]>0);
+  if(s.ring){s.ring[2]+=4;s.ring[3]--;if(s.ring[3]<=0)s.ring=null}
+  if(s.shake>0)s.shake--;if(s.bum>0)s.bum--;
+  draw(s.xa,s.xb,s.p,s.v1,s.v2);
+  const out=Math.min(s.xa,s.xb)<-80||Math.max(s.xa,s.xb)>LW+80;
+  if(!out||s.parts.length||s.ring)raf=requestAnimationFrame(tick);else s.run=false;
+}
+$('run').onclick=()=>{if(S&&S.run&&S.paused){$('pz').onclick();return}cancelAnimationFrame(raf);const p=P(),r=calc(p),pa=p.ma*r.va,pb=p.mb*r.vb;
+  S={run:true,col:false,xa:XA0,xb:XB0,v1:p.a,v2:p.b,p,r,t:performance.now(),parts:[],ring:null,bum:0,shake:0,slow:0,ta:[],tb:[],ga:0,gb:0,
+     mx:Math.max(Math.abs(p.ma*p.a),Math.abs(p.mb*p.b),Math.abs(pa),Math.abs(pb),1),ek0:.5*p.ma*p.a**2+.5*p.mb*p.b**2};
+  snd('start');$('pz').textContent='❚❚ Jeda';raf=requestAnimationFrame(tick)};
+$('pz').onclick=()=>{if(!S||!S.run)return;if(S.paused){S.paused=false;S.t=performance.now();$('pz').textContent='❚❚ Jeda';raf=requestAnimationFrame(tick)}else{S.paused=true;cancelAnimationFrame(raf);$('pz').textContent='▶ Lanjut'}};
+$('ul').onclick=()=>{cancelAnimationFrame(raf);S=null;$('pz').textContent='❚❚ Jeda';ui()};
+['ma','mb','va','vb','e'].forEach(i=>$(i).oninput=()=>{$('pz').textContent='❚❚ Jeda';if(S)S.run=false;cancelAnimationFrame(raf);ui()});
+function fit(){
+  const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,sc=Math.max(1,r.width/LW)*d;
+  cv.width=Math.round(LW*sc);cv.height=Math.round(LH*sc);g.setTransform(sc,0,0,sc,0,0);
+  if(S&&S.run)draw(S.xa,S.xb,S.p,S.v1,S.v2);else ui();
+}
+const fsb=$('fs');
+if(!document.documentElement.requestFullscreen)fsb.style.display='none';
+fsb.onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()};
+document.addEventListener('fullscreenchange',()=>{fsb.textContent=document.fullscreenElement?'✕ Keluar layar penuh':'⛶ Layar penuh';fit()});
+window.addEventListener('resize',fit);
+fit();
+</script>
+</body>
+</html>
