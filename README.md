@@ -16,12 +16,12 @@ Untuk menjalankan source code Python-nya, lihat bagian [Cara menjalankan](#cara-
 
 | | |
 |---|---|
-| Mata kuliah | Fisika 1 |
-| Dosen pengampu | Aldo Novaznursyah Costrada, M. Si |
-| Program studi | Teknik Komputer |
-| Fakultas | Teknologi Informasi |
-| Universitas | Universitas Andalas |
-| Tahun ajaran | 2026/2027 |
+| **Mata kuliah**| Fisika 1 |
+| **Dosen pengampu**| Aldo Novaznursyah Costrada, M. Si |
+| **Program studi** | Teknik Komputer |
+| **Fakultas** | Teknologi Informasi |
+| **Universitas** | Universitas Andalas |
+| **Tahun ajaran** | 2026/2027 |
 
 ## Anggota Kelompok 9
 
